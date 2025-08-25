@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Boolean Algebra & Logic Gates Quiz (25 Questions)</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #111827;
+      --ink: #e5e7eb;
+      --muted: #9ca3af;
+      --brand: #22d3ee;
+      --ok: #22c55e;
+      --bad: #ef4444;
+      --accent: #6366f1;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      background: radial-gradient(1200px 600px at 15% -10%, #1e293b, transparent), var(--bg);
+      color: var(--ink);
+    }
+    header {
+      padding: 32px 16px 10px;
+      text-align: center;
+    }
+    header h1 {
+      margin: 0 0 8px; font-size: clamp(1.4rem, 1.2rem + 1vw, 2rem);
+    }
+    header p { margin: 0; color: var(--muted); }
+
+    .container { max-width: 980px; margin: 20px auto 64px; padding: 0 16px; }
+    .card {
+      background: linear-gradient(180deg, #0b1220, #0a0f1a);
+      border: 1px solid #1f2937;
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(0,0,0,.35);
+    }
+    .controls {
+      display: flex; gap: 12px; flex-wrap: wrap;
+      padding: 16px; border-bottom: 1px solid #1f2937; align-items: center;
+      background: linear-gradient(180deg, #0f172a, #0b1220);
+    }
+    .controls .btn {
+      padding: 10px 16px; border-radius: 12px; border: 1px solid #2a3343;
+      background: #0b1220; color: var(--ink); cursor: pointer; font-weight: 600;
+      transition: transform .04s ease, background .2s ease, border-color .2s ease;
+    }
+    .controls .btn:hover { background: #121a2a; border-color: #364054; }
+    .controls .btn.primary { background: linear-gradient(180deg, #0ea5e9, #2563eb); border-color: transparent; color: white; }
+    .controls .btn.primary:hover { filter: brightness(1.05); }
+    .controls .btn.ghost { background: transparent; }
+    .controls .meta {
+      margin-left: auto; color: var(--muted); font-size: .95rem; display: flex; gap: 14px; align-items: center;
+    }
+
+    .quiz { padding: 16px; }
+    .q { border-bottom: 1px dashed #1f2937; padding: 18px 10px; }
+    .q:last-child { border-bottom: none; }
+    .q h3 { margin: 0 0 10px; font-size: 1.05rem; font-weight: 700; }
+    .badge { display: inline-block; font-size: .75rem; padding: 2px 8px; border-radius: 999px; border: 1px solid #334155; color: #cbd5e1; }
+    .opts { display: grid; gap: 8px; margin-top: 8px; }
+    label.opt { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border: 1px solid #233048; border-radius: 12px; cursor: pointer; background: #0a1020; }
+    label.opt:hover { border-color: #334155; }
+    label.opt.correct { border-color: rgba(34,197,94,.45); background: rgba(34,197,94,.07); }
+    label.opt.incorrect { border-color: rgba(239,68,68,.45); background: rgba(239,68,68,.07); }
+    .opt input { transform: translateY(2px); }
+
+    .explain { margin-top: 8px; color: #a5b4fc; font-size: .92rem; display: none; }
+    .explain.show { display: block; }
+
+    .result {
+      padding: 16px; border-top: 1px solid #1f2937; display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      background: linear-gradient(180deg, rgba(34,211,238,.08), rgba(99,102,241,.08));
+    }
+    .score { font-weight: 800; font-size: 1.1rem; }
+    .score.good { color: var(--ok); }
+    .score.mid { color: #f59e0b; }
+    .score.bad { color: var(--bad); }
+
+    .footer-note { color: var(--muted); padding: 14px 18px; font-size: .9rem; text-align: center; }
+    code { background: #0b1220; padding: 1px 6px; border: 1px solid #1f2937; border-radius: 6px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Boolean Algebra & Logic Gates Quiz</h1>
+    <p>25 questions • See correct answers after you submit • No trick questions, just core logic!</p>
+  </header>
+
+  <div class="container">
+    <div class="card">
+      <div class="controls">
+        <button id="submitBtn" class="btn primary">Submit Answers</button>
+        <button id="resetBtn" class="btn">Reset</button>
+        <div class="meta">
+          <span id="attempted" class="badge">Attempted: 0 / 25</span>
+          <span class="badge">Time: <span id="timer">00:00</span></span>
+        </div>
+      </div>
+
+      <div id="quiz" class="quiz"></div>
+
+      <div class="result">
+        <div id="scoreText" class="score">Score: 0 / 25</div>
+        <div id="feedback"></div>
+      </div>
+    </div>
+    <div class="footer-note">Tip: For algebraic identities, <code>+</code> means OR, <code>·</code> means AND, and <code>'</code> denotes NOT.</div>
+  </div>
+
+  <script>
+    const questions = [
+      {
+        q: "Identity: A + 0 = ?",
+        options: ["0", "1", "A", "A'"],
+        answer: 2,
+        explain: "Identity law for OR: A + 0 = A."
+      },
+      {
+        q: "Identity: A · 1 = ?",
+        options: ["0", "1", "A", "A'"],
+        answer: 2,
+        explain: "Identity law for AND: A · 1 = A."
+      },
+      {
+        q: "Complement: A · A' = ?",
+        options: ["0", "1", "A", "A'"],
+        answer: 0,
+        explain: "Complementarity: A AND NOT A is always 0."
+      },
+      {
+        q: "De Morgan: (A + B)' = ?",
+        options: ["A' + B'", "A' · B'", "(A' + B')'", "A · B"],
+        answer: 1,
+        explain: "(A + B)' = A' · B' (De Morgan's law)."
+      },
+      {
+        q: "De Morgan: (A · B)' = ?",
+        options: ["A' + B'", "A' · B'", "A + B", "A' + B"],
+        answer: 0,
+        explain: "(A · B)' = A' + B'."
+      },
+      {
+        q: "Idempotent: A + A = ?",
+        options: ["A", "1", "0", "A'"],
+        answer: 0,
+        explain: "Idempotent law: X + X = X."
+      },
+      {
+        q: "Absorption: A + A·B = ?",
+        options: ["A·B", "A + B", "A", "B"],
+        answer: 2,
+        explain: "Absorption: A + A·B = A."
+      },
+      {
+        q: "Absorption: A(A + B) = ?",
+        options: ["A", "B", "A + B", "A·B"],
+        answer: 0,
+        explain: "Absorption: A(A + B) = A."
+      },
+      {
+        q: "Involution: (A')' = ?",
+        options: ["A'", "A", "1", "0"],
+        answer: 1,
+        explain: "Double negation: NOT(NOT A) = A."
+      },
+      {
+        q: "Complement: A + A' = ?",
+        options: ["0", "1", "A", "B"],
+        answer: 1,
+        explain: "Complementarity: A OR NOT A = 1."
+      },
+      {
+        q: "Complement: A · A' = ?",
+        options: ["0", "1", "A", "B"],
+        answer: 0,
+        explain: "A AND NOT A = 0."
+      },
+      {
+        q: "NAND gate: 1 NAND 1 = ?",
+        options: ["0", "1", "Depends on inputs", "Undefined"],
+        answer: 0,
+        explain: "NAND is NOT(AND). 1 AND 1 = 1, so NAND -> 0."
+      },
+      {
+        q: "NOR gate: 0 NOR 0 = ?",
+        options: ["0", "1", "Undefined", "Same as AND"],
+        answer: 1,
+        explain: "NOR is NOT(OR). 0 OR 0 = 0, so NOR -> 1."
+      },
+      {
+        q: "XOR: 1 ⊕ 0 = ?",
+        options: ["0", "1", "Undefined", "Same as XNOR"],
+        answer: 1,
+        explain: "XOR outputs 1 when inputs differ."
+      },
+      {
+        q: "XNOR: 1 ⊙ 1 = ?",
+        options: ["0", "1", "Depends on gate", "Same as XOR"],
+        answer: 1,
+        explain: "XNOR outputs 1 when inputs are equal."
+      },
+      {
+        q: "Universality: Is NAND a universal gate?",
+        options: ["Yes", "No", "Only with NOR", "Only for 2 inputs"],
+        answer: 0,
+        explain: "NAND (and NOR) are universal; any logic can be built from them."
+      },
+      {
+        q: "Simplify: A + A'·B = ?",
+        options: ["A·B", "A + B", "A' + B", "B"],
+        answer: 1,
+        explain: "A + A'B = (A + A')(A + B) = 1·(A + B) = A + B."
+      },
+      {
+        q: "Consensus: AB + A'C + BC = ?",
+        options: ["AB + A'C", "AB + BC", "A'C + BC", "AB + AC"],
+        answer: 0,
+        explain: "Consensus theorem removes BC: AB + A'C + BC → AB + A'C."
+      },
+      {
+        q: "Distributive: A(B + C) = ?",
+        options: ["AB + AC", "(A + B)(A + C)", "A + B + C", "ABC"],
+        answer: 0,
+        explain: "Distribute AND over OR: A(B + C) = AB + AC."
+      },
+      {
+        q: "Double Negation: (A + B)'' = ?",
+        options: ["(A + B)'", "A + B", "A' + B'", "AB"],
+        answer: 1,
+        explain: "Double complement returns the original expression."
+      },
+      {
+        q: "Which gate outputs 1 only when inputs are different?",
+        options: ["XNOR", "NOR", "XOR", "AND"],
+        answer: 2,
+        explain: "XOR is 1 for unequal inputs."
+      },
+      {
+        q: "A 2-variable truth table has how many rows?",
+        options: ["2", "3", "4", "8"],
+        answer: 2,
+        explain: "With n variables there are 2^n rows; for n=2, that's 4."
+      },
+      {
+        q: "Number of minterms for n variables?",
+        options: ["n", "2n", "n^2", "2^n"],
+        answer: 3,
+        explain: "Each row is a minterm → 2^n minterms."
+      },
+      {
+        q: "Half-adder SUM expression?",
+        options: ["A · B", "A ⊕ B", "A + B", "A ⊙ B"],
+        answer: 1,
+        explain: "Half-adder sum = XOR."
+      },
+      {
+        q: "Half-adder CARRY expression?",
+        options: ["A + B", "A ⊕ B", "A · B", "A ⊙ B"],
+        answer: 2,
+        explain: "Half-adder carry = AND."
+      }
+    ];
+
+    // --- Render ---
+    const quizEl = document.getElementById('quiz');
+    const attemptedEl = document.getElementById('attempted');
+    const scoreText = document.getElementById('scoreText');
+    const feedback = document.getElementById('feedback');
+
+    function renderQuiz() {
+      quizEl.innerHTML = '';
+      questions.forEach((item, idx) => {
+        const qWrap = document.createElement('div');
+        qWrap.className = 'q';
+        const title = document.createElement('h3');
+        title.innerHTML = `${idx+1}. ${item.q}`;
+
+        const opts = document.createElement('div');
+        opts.className = 'opts';
+
+        item.options.forEach((opt, oi) => {
+          const id = `q${idx}_o${oi}`;
+          const label = document.createElement('label');
+          label.className = 'opt';
+          label.setAttribute('for', id);
+
+          const input = document.createElement('input');
+          input.type = 'radio';
+          input.name = `q${idx}`;
+          input.id = id;
+          input.value = oi;
+
+          input.addEventListener('change', updateAttempted);
+
+          const span = document.createElement('span');
+          span.textContent = opt;
+
+          label.appendChild(input);
+          label.appendChild(span);
+          opts.appendChild(label);
+        });
+
+        const ex = document.createElement('div');
+        ex.className = 'explain';
+        ex.id = `ex${idx}`;
+        ex.textContent = item.explain;
+
+        qWrap.appendChild(title);
+        qWrap.appendChild(opts);
+        qWrap.appendChild(ex);
+        quizEl.appendChild(qWrap);
+      });
+      updateAttempted();
+    }
+
+    function updateAttempted() {
+      const total = questions.length;
+      const attempted = [...document.querySelectorAll('.q')].reduce((acc, q, i) => {
+        return acc + (q.querySelector(`input[name="q${i}"]:checked`) ? 1 : 0);
+      }, 0);
+      attemptedEl.textContent = `Attempted: ${attempted} / ${total}`;
+    }
+
+    // --- Submit ---
+    function submitQuiz() {
+      let score = 0;
+      questions.forEach((item, i) => {
+        const inputs = document.querySelectorAll(`input[name="q${i}"]`);
+        const labels = [...inputs].map(inp => inp.closest('label'));
+        const chosen = document.querySelector(`input[name="q${i}"]:checked`);
+
+        // Clear previous marking
+        labels.forEach(l => { l.classList.remove('correct', 'incorrect'); });
+
+        // Mark the correct answer
+        if (inputs[item.answer]) {
+          inputs[item.answer].closest('label').classList.add('correct');
+        }
+
+        // If user chose something and it's wrong, mark it red
+        if (chosen && Number(chosen.value) !== item.answer) {
+          chosen.closest('label').classList.add('incorrect');
+        }
+
+        // Increment score
+        if (chosen && Number(chosen.value) === item.answer) score++;
+
+        // Show explanation
+        document.getElementById(`ex${i}`).classList.add('show');
+      });
+
+      // Score UI
+      scoreText.textContent = `Score: ${score} / ${questions.length}`;
+      scoreText.classList.remove('good','mid','bad');
+      const pct = (score / questions.length) * 100;
+      scoreText.classList.add(pct >= 80 ? 'good' : pct >= 50 ? 'mid' : 'bad');
+      feedback.textContent = pct >= 80 ? 'Excellent! 🎉' : pct >= 50 ? 'Nice work—review the explanations.' : 'Keep practicing—the explanations below will help!';
+
+      // Scroll to results
+      document.querySelector('.result').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    // --- Reset ---
+    function resetQuiz() {
+      document.querySelectorAll('input[type="radio"]').forEach(i => i.checked = false);
+      document.querySelectorAll('label.opt').forEach(l => l.classList.remove('correct','incorrect'));
+      document.querySelectorAll('.explain').forEach(e => e.classList.remove('show'));
+      scoreText.textContent = `Score: 0 / ${questions.length}`;
+      scoreText.classList.remove('good','mid','bad');
+      feedback.textContent = '';
+      updateAttempted();
+      elapsed = 0;
+      updateTimer(true);
+    }
+
+    // --- Timer ---
+    const timerEl = document.getElementById('timer');
+    let elapsed = 0; // seconds
+    let timerId;
+    function startTimer() {
+      clearInterval(timerId);
+      timerId = setInterval(() => { elapsed++; updateTimer(); }, 1000);
+    }
+    function updateTimer(reset=false) {
+      const sec = reset ? 0 : elapsed;
+      const m = String(Math.floor(sec/60)).padStart(2,'0');
+      const s = String(sec%60).padStart(2,'0');
+      timerEl.textContent = `${m}:${s}`;
+    }
+
+    // Events
+    document.getElementById('submitBtn').addEventListener('click', submitQuiz);
+    document.getElementById('resetBtn').addEventListener('click', resetQuiz);
+
+    // Init
+    renderQuiz();
+    startTimer();
+  </script>
+</body>
+</html>
